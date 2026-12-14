@@ -13,12 +13,15 @@ def connect_to_github():
     return gh, repo, branch
 
 def get_file_contents(filepath):
+    print(f"[DEBUG] Getting file: {filepath}")
     gh, repo, branch = connect_to_github()
-    tree = branch.commit.commit.tree.to_tree().recurse()  # Обратите внимание на to_tree()
+    tree = branch.commit.commit.tree.to_tree().recurse()
     for filename in tree.tree:
         if filepath in filename.path:
+            print(f"[DEBUG] Found: {filename.path}")
             blob = repo.blob(filename._json_data['sha'])
             return blob.content
+    print(f"[DEBUG] NOT FOUND: {filepath}")
     return None
 
 def get_trojan_config():
@@ -46,3 +49,4 @@ def connect_to_github():
     branch = repo.branch("main")  # или "master", проверьте какая ветка
     print(f"[DEBUG] Branch: {branch}")
     return gh, repo, branch
+connect_to_github()
