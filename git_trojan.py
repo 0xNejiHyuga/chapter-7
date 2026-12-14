@@ -65,7 +65,7 @@ def main():
         module = __import__(module)
         result = module.run()
         store_module_result(result)
-    time.sleep(random.randint(30*60, 3*60*60))
+    print("[*] Задачи завершены!")
 
 if __name__ == "__main__":
     main()
