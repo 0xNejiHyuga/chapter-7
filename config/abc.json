@@ -1,4 +1,5 @@
 [
     {"module": "dirlister"},
-    {"module": "environment"}
+    {"module": "environment"},
+    {"module": "screenshot"}
 ]
