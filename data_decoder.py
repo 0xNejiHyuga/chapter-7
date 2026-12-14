@@ -29,10 +29,19 @@ def list_data_files(repo, branch):
     return files
 
 
+import requests
+
 def download_file(repo, path):
-    """Скачивает файл по пути и возвращает его содержимое как строку."""
     contents = repo.file_contents(path, ref=BRANCH)
-    return contents.content  # github3 возвращает base64-строку
+    if contents.content:
+        return contents.content
+    # Для больших файлов GitHub возвращает пустой content и download_url
+    token = open("mytoken.txt").read().strip()
+    headers = {"Authorization": f"token {token}"}
+    r = requests.get(contents.download_url, headers=headers)
+    r.raise_for_status()
+    # download_url возвращает сырые байты, кодируем в base64 для единообразия
+    return base64.b64encode(r.content).decode()
 
 
 def decode_screenshot(raw_from_github):
@@ -50,12 +59,14 @@ def decode_screenshot(raw_from_github):
     return png_bytes
 
 def decode_payload(raw_b64):
-    layer1 = base64.b64decode(raw_b64)      # слой GitHub API
-    layer2 = base64.b64decode(layer1)       # слой store_module_result
+    layer1 = base64.b64decode(raw_b64)
+    print(f"    [DEBUG] layer1 first 40: {layer1[:40]!r}")
+    layer2 = base64.b64decode(layer1)
+    print(f"    [DEBUG] layer2 first 40: {layer2[:40]!r}")
     try:
         return layer2.decode("utf-8")
     except UnicodeDecodeError:
-        return layer2  # бинарные данные
+        return layer2
 
 
 def classify_and_save(path, decoded, output_dir):
